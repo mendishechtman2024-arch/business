@@ -1,0 +1,557 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutDashboard, 
+  Users, 
+  Megaphone, 
+  DollarSign, 
+  MessageSquare, 
+  TrendingUp, 
+  Plus, 
+  Search, 
+  Calendar, 
+  BarChart3, 
+  Cpu, 
+  ChevronRight, 
+  ChevronLeft, 
+  Menu, 
+  X,
+  Instagram,
+  Facebook,
+  Send,
+  FileText,
+  PieChart,
+  Briefcase
+} from 'lucide-react';
+
+const App = () => {
+  const [activePage, setActivePage] = useState('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  // State for CRM
+  const [leads, setLeads] = useState([
+    { id: 1, name: 'ישראל ישראלי', source: 'פייסבוק', status: 'חדש', email: 'israel@example.com', notes: 'מתעניין בחבילת פרימיום' },
+    { id: 2, name: 'דנה לוי', source: 'אינסטגרם', status: 'בתהליך', email: 'dana@example.com', notes: 'ביקשה דמו לשבוע הבא' },
+  ]);
+
+  // State for Finance
+  const [transactions, setTransactions] = useState([
+    { id: 1, type: 'income', amount: 5000, description: 'פרויקט עיצוב', date: '2023-10-25' },
+    { id: 2, type: 'expense', amount: 1200, description: 'פרסום ממומן', date: '2023-10-24' },
+  ]);
+
+  const navItems = [
+    { id: 'dashboard', label: 'לוח בקרה', icon: LayoutDashboard },
+    { id: 'marketing', label: 'שיווק ותוכן', icon: Megaphone },
+    { id: 'crm', label: 'ניהול לידים', icon: Users },
+    { id: 'sales', label: 'מכירות ותסריטים', icon: FileText },
+    { id: 'finance', label: 'פיננסים', icon: DollarSign },
+    { id: 'ai-advisory', label: 'ייעוץ AI', icon: MessageSquare },
+  ];
+
+  const SidebarItem = ({ id, label, icon: Icon }) => (
+    <button
+      onClick={() => {
+        setActivePage(id);
+        setIsMobileMenuOpen(false);
+      }}
+      className={`flex items-center w-full p-4 mb-2 transition-all duration-200 rounded-xl ${
+        activePage === id 
+          ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' 
+          : 'text-slate-600 hover:bg-slate-100'
+      }`}
+    >
+      <Icon size={20} className={isSidebarOpen ? 'ml-3' : 'm-auto'} />
+      {isSidebarOpen && <span className="font-medium">{label}</span>}
+    </button>
+  );
+
+  return (
+    <div className="flex h-screen bg-slate-50 text-slate-900 font-sans" dir="rtl">
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-50 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`fixed lg:static inset-y-0 right-0 z-50 bg-white border-l border-slate-200 transition-all duration-300 ${
+        isMobileMenuOpen ? 'translate-x-0 w-72' : 'translate-x-full lg:translate-x-0'
+      } ${isSidebarOpen ? 'lg:w-72' : 'lg:w-20'}`}>
+        <div className="flex flex-col h-full p-4">
+          <div className="flex items-center justify-between mb-8 px-2">
+            {isSidebarOpen && <div className="text-2xl font-bold text-blue-600 tracking-tight">BusinessOS</div>}
+            <button 
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="hidden lg:block p-1 hover:bg-slate-100 rounded"
+            >
+              {isSidebarOpen ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+            </button>
+            <button 
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="lg:hidden p-1 hover:bg-slate-100 rounded"
+            >
+              <X size={24} />
+            </button>
+          </div>
+
+          <nav className="flex-1">
+            {navItems.map(item => <SidebarItem key={item.id} {...item} />)}
+          </nav>
+
+          <div className="mt-auto p-4 bg-blue-50 rounded-2xl">
+            {isSidebarOpen ? (
+              <div>
+                <p className="text-xs text-blue-600 font-bold mb-1 uppercase tracking-wider">סטטוס מנוי</p>
+                <p className="text-sm font-semibold text-slate-800">תוכנית פרימיום</p>
+              </div>
+            ) : (
+              <div className="w-2 h-2 bg-green-500 rounded-full mx-auto" />
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top Header */}
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0">
+          <div className="flex items-center gap-4">
+            <button 
+              className="lg:hidden p-2 text-slate-600"
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={24} />
+            </button>
+            <h1 className="text-xl font-bold text-slate-800">
+              {navItems.find(i => i.id === activePage)?.label}
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex bg-slate-100 rounded-full px-4 py-1.5 items-center gap-2 border border-slate-200">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <span className="text-xs font-medium text-slate-600">AI מחובר ופעיל</span>
+            </div>
+            <button className="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold">YM</div>
+            </button>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {activePage === 'dashboard' && <DashboardView />}
+          {activePage === 'marketing' && <MarketingView />}
+          {activePage === 'crm' && <CRMView leads={leads} />}
+          {activePage === 'sales' && <SalesView />}
+          {activePage === 'finance' && <FinanceView transactions={transactions} />}
+          {activePage === 'ai-advisory' && <AIAdvisoryView />}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// --- View Components ---
+
+const DashboardView = () => (
+  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    {/* Metric Cards */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <StatsCard title="הכנסות חודשיות" value="₪42,500" change="+12.5%" icon={DollarSign} color="text-green-600" bg="bg-green-50" />
+      <StatsCard title="לידים חדשים" value="148" change="+8.2%" icon={Users} color="text-blue-600" bg="bg-blue-50" />
+      <StatsCard title="צמיחה ברשתות" value="12.4K" change="+24%" icon={TrendingUp} color="text-purple-600" bg="bg-purple-50" />
+      <StatsCard title="שיעור המרה" value="3.2%" change="-0.4%" icon={BarChart3} color="text-orange-600" bg="bg-orange-50" />
+    </div>
+
+    {/* AI Analysis Row */}
+    <div className="bg-gradient-to-l from-blue-700 to-indigo-600 rounded-3xl p-8 text-white relative overflow-hidden shadow-xl">
+      <div className="relative z-10">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="p-2 bg-white/20 backdrop-blur-md rounded-lg">
+            <Cpu size={24} />
+          </div>
+          <h2 className="text-xl font-bold">ניתוח עסקי מבוסס בינה מלאכותית</h2>
+        </div>
+        <p className="text-blue-10/80 mb-6 max-w-2xl leading-relaxed text-blue-50">
+          המערכת ניתחה את הנתונים האחרונים שלך. נראה שיש פוטנציאל לא מנוצל בקהל הלידים מהפייסבוק.
+          שינוי קל בתסריט המכירה עשוי להעלות את ההמרות ב-15%.
+        </p>
+        <button className="px-6 py-3 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50 transition-colors shadow-lg shadow-black/10">
+          הפק דוח תובנות מלא
+        </button>
+      </div>
+      <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 className="font-bold text-lg mb-4">פעילות אחרונה</h3>
+        <div className="space-y-4">
+          {[1,2,3].map(i => (
+            <div key={i} className="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-xl transition-colors">
+              <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                <Plus size={18} />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">ליד חדש הצטרף</p>
+                <p className="text-xs text-slate-400">לפני 15 דקות • מקור: פייסבוק</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 className="font-bold text-lg mb-4">משימות קרובות</h3>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-100 rounded-xl">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 bg-blue-500 rounded-full" />
+              <p className="text-sm font-medium">שיחת המשך - דנה לוי</p>
+            </div>
+            <span className="text-xs font-bold text-blue-600">היום ב-14:00</span>
+          </div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 bg-slate-300 rounded-full" />
+              <p className="text-sm font-medium">פרסום פוסט שבועי</p>
+            </div>
+            <span className="text-xs text-slate-400">מחר</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const MarketingView = () => {
+  const [tab, setTab] = useState('generator');
+  return (
+    <div className="space-y-6">
+      <div className="flex bg-white p-1 rounded-xl border border-slate-200 w-fit">
+        <button onClick={() => setTab('generator')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${tab === 'generator' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>מחולל תוכן</button>
+        <button onClick={() => setTab('gantt')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${tab === 'gantt' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>גאנט תוכן</button>
+        <button onClick={() => setTab('social')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${tab === 'social' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>מעקב רשתות</button>
+      </div>
+
+      {tab === 'generator' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200">
+            <h3 className="font-bold mb-4">יצירת קמפיין חדש</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-500 block mb-1">פלטפורמה</label>
+                <select className="w-full p-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  <option>אינסטגרם פוסט</option>
+                  <option>פייסבוק ממומן</option>
+                  <option>טיקטוק סרטון</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-slate-500 block mb-1">נושא הקמפיין</label>
+                <textarea className="w-full p-2.5 rounded-xl border border-slate-200 text-sm h-32 outline-none" placeholder="תאר את המוצר או המבצע..."></textarea>
+              </div>
+              <button className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all">צור תוכן AI</button>
+            </div>
+          </div>
+          <div className="lg:col-span-2 bg-slate-100/50 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center p-12 text-center">
+             <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center text-slate-300 mb-4">
+                <Megaphone size={32} />
+             </div>
+             <p className="text-slate-400 font-medium">הזן פרטים כדי ליצור תוכן שיווקי מותאם אישית</p>
+          </div>
+        </div>
+      )}
+
+      {tab === 'social' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+           <SocialCard icon={Instagram} platform="Instagram" followers="8.4K" growth="+450" color="bg-pink-50 text-pink-600" />
+           <SocialCard icon={Facebook} platform="Facebook" followers="12.1K" growth="+120" color="bg-blue-50 text-blue-600" />
+           <SocialCard icon={TrendingUp} platform="TikTok" followers="3.2K" growth="+1.2K" color="bg-slate-900 text-white" />
+        </div>
+      )}
+
+      {tab === 'gantt' && (
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 overflow-x-auto">
+          <div className="min-w-[800px]">
+            <div className="grid grid-cols-8 gap-4 mb-4 border-b pb-4">
+               <div className="font-bold text-slate-400 text-sm">משימה</div>
+               {['א','ב','ג','ד','ה','ו','ש'].map(day => <div key={day} className="text-center font-bold text-sm text-slate-600">{day}</div>)}
+            </div>
+            <div className="space-y-4">
+              <GanttRow title="קמפיין חורף" start={2} end={5} color="bg-blue-500" />
+              <GanttRow title="סרטוני מוצר" start={1} end={3} color="bg-purple-500" />
+              <GanttRow title="פוסט המלצות" start={5} end={6} color="bg-green-500" />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const CRMView = ({ leads }) => (
+  <div className="space-y-6">
+    <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div className="relative w-full md:w-96">
+        <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+        <input 
+          type="text" 
+          placeholder="חיפוש ליד לפי שם, טלפון או מקור..."
+          className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+        />
+      </div>
+      <button className="w-full md:w-auto px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold flex items-center justify-center gap-2">
+        <Plus size={18} />
+        הוסף ליד ידני
+      </button>
+    </div>
+
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <table className="w-full text-right">
+        <thead className="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">שם הלקוח</th>
+            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">מקור</th>
+            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">סטטוס</th>
+            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">דוא"ל</th>
+            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">פעולות</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {leads.map((lead) => (
+            <tr key={lead.id} className="hover:bg-slate-50 transition-colors">
+              <td className="px-6 py-4 text-sm font-semibold">{lead.name}</td>
+              <td className="px-6 py-4 text-sm text-slate-600">{lead.source}</td>
+              <td className="px-6 py-4">
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  lead.status === 'חדש' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'
+                }`}>
+                  {lead.status}
+                </span>
+              </td>
+              <td className="px-6 py-4 text-sm text-slate-600 font-mono">{lead.email}</td>
+              <td className="px-6 py-4">
+                <button className="text-blue-600 hover:underline text-sm font-bold">ערוך</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {leads.length === 0 && (
+        <div className="p-12 text-center text-slate-400">אין לידים להצגה</div>
+      )}
+    </div>
+  </div>
+);
+
+const SalesView = () => (
+  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200">
+      <h3 className="font-bold mb-4 flex items-center gap-2">
+        <Cpu className="text-blue-600" size={20} />
+        מחולל תסריטי מכירה
+      </h3>
+      <div className="space-y-4">
+        <div>
+          <label className="text-xs font-bold text-slate-500 block mb-1">הקשר הלקוח (קונטקסט)</label>
+          <textarea 
+            className="w-full p-3 rounded-xl border border-slate-200 text-sm h-40 outline-none focus:ring-2 focus:ring-blue-500" 
+            placeholder="הזן פרטים על הליד, מה כואב לו, מה הציפיות שלו..."
+          ></textarea>
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-500 block mb-1">סוג השיחה</label>
+          <select className="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
+            <option>שיחת הכרות (Discovery)</option>
+            <option>שיחת סגירה</option>
+            <option>טיפול בהתנגדויות מחיר</option>
+            <option>פולו-אפ (Follow up)</option>
+          </select>
+        </div>
+        <button className="w-full py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition-all">ייצר תסריט היפר-פרסונלי</button>
+      </div>
+    </div>
+    <div className="lg:col-span-2 bg-white p-8 rounded-3xl border border-slate-200 flex flex-col items-center justify-center text-center">
+       <div className="max-w-md">
+         <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <FileText size={32} />
+         </div>
+         <h4 className="text-lg font-bold mb-2">התסריט שלך יופיע כאן</h4>
+         <p className="text-slate-500">ה-AI שלנו ייצר עבורך תסריט מנצח שמבוסס בדיוק על צרכי הלקוח שלך.</p>
+       </div>
+    </div>
+  </div>
+);
+
+const FinanceView = ({ transactions }) => (
+  <div className="space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <p className="text-sm font-bold text-slate-400 mb-1">יתרה נוכחית</p>
+          <p className="text-2xl font-black text-slate-800">₪31,300</p>
+       </div>
+       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <p className="text-sm font-bold text-slate-400 mb-1">הכנסות (30 יום)</p>
+          <p className="text-2xl font-black text-green-600">₪42,500</p>
+       </div>
+       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <p className="text-sm font-bold text-slate-400 mb-1">הוצאות (30 יום)</p>
+          <p className="text-2xl font-black text-red-600">₪11,200</p>
+       </div>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+       <div className="bg-white p-6 rounded-2xl border border-slate-200">
+          <div className="flex justify-between items-center mb-6">
+             <h3 className="font-bold">עסקאות אחרונות</h3>
+             <button className="text-blue-600 text-sm font-bold">+ הוסף תנועה</button>
+          </div>
+          <div className="space-y-3">
+             {transactions.map(t => (
+               <div key={t.id} className="flex justify-between items-center p-3 hover:bg-slate-50 rounded-xl transition-colors">
+                  <div className="flex items-center gap-3">
+                     <div className={`w-8 h-8 rounded-full flex items-center justify-center ${t.type === 'income' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                        {t.type === 'income' ? <Plus size={16} /> : <X size={16} />}
+                     </div>
+                     <div>
+                        <p className="text-sm font-bold">{t.description}</p>
+                        <p className="text-xs text-slate-400">{t.date}</p>
+                     </div>
+                  </div>
+                  <p className={`font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                    {t.type === 'income' ? '+' : '-'} ₪{t.amount}
+                  </p>
+               </div>
+             ))}
+          </div>
+       </div>
+
+       <div className="bg-slate-900 rounded-3xl p-8 text-white">
+          <div className="flex items-center gap-2 mb-6">
+             <div className="p-2 bg-white/10 rounded-lg">
+                <PieChart size={24} />
+             </div>
+             <h3 className="text-xl font-bold">תובנות תזרים (AI)</h3>
+          </div>
+          <div className="space-y-6">
+             <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
+                <p className="text-sm text-blue-200 mb-1">המלצת חיסכון</p>
+                <p className="text-sm leading-relaxed">זיהינו הוצאה חוזרת של ₪500 על כלי תוכנה ללא שימוש. ביטול המנוי יחסוך לך ₪6,000 בשנה.</p>
+             </div>
+             <div className="flex justify-between items-end">
+                <div>
+                   <p className="text-xs text-slate-400 uppercase font-bold tracking-widest mb-1">יעד הכנסה שנתי</p>
+                   <p className="text-2xl font-bold">42% הושגו</p>
+                </div>
+                <div className="flex-1 max-w-[150px] h-2 bg-white/10 rounded-full overflow-hidden mb-2 mr-4">
+                   <div className="h-full bg-blue-500 w-[42%]" />
+                </div>
+             </div>
+          </div>
+       </div>
+    </div>
+  </div>
+);
+
+const AIAdvisoryView = () => {
+  const [activeConsultant, setActiveConsultant] = useState('marketing');
+  
+  return (
+    <div className="h-[calc(100vh-12rem)] flex flex-col">
+       <div className="flex gap-4 mb-6 shrink-0">
+          <button 
+            onClick={() => setActiveConsultant('marketing')}
+            className={`flex-1 p-4 rounded-2xl border transition-all flex items-center justify-center gap-3 ${
+              activeConsultant === 'marketing' ? 'bg-blue-600 text-white border-blue-600 shadow-lg' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Megaphone size={20} />
+            <span className="font-bold">יועץ שיווק דיגיטלי</span>
+          </button>
+          <button 
+            onClick={() => setActiveConsultant('business')}
+            className={`flex-1 p-4 rounded-2xl border transition-all flex items-center justify-center gap-3 ${
+              activeConsultant === 'business' ? 'bg-slate-900 text-white border-slate-900 shadow-lg' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Briefcase size={20} />
+            <span className="font-bold">אסטרטג עסקי</span>
+          </button>
+       </div>
+
+       <div className="flex-1 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+          <div className="flex-1 p-6 overflow-y-auto space-y-4">
+             <div className="flex gap-3 max-w-[80%]">
+                <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${activeConsultant === 'marketing' ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-600'}`}>
+                   {activeConsultant === 'marketing' ? <Megaphone size={14} /> : <Briefcase size={14} />}
+                </div>
+                <div className="bg-slate-50 p-4 rounded-2xl rounded-tr-none text-sm text-slate-800 border border-slate-100">
+                   שלום! אני {activeConsultant === 'marketing' ? 'יועץ השיווק' : 'האסטרטג העסקי'} האישי שלך. במה אוכל לעזור היום כדי להגדיל את העסק?
+                </div>
+             </div>
+          </div>
+          
+          <div className="p-4 border-t border-slate-100 flex gap-2">
+             <input 
+               type="text" 
+               placeholder="שאל אותי כל דבר..."
+               className="flex-1 bg-slate-50 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+             />
+             <button className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
+               activeConsultant === 'marketing' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'
+             }`}>
+                <Send size={18} />
+             </button>
+          </div>
+       </div>
+    </div>
+  );
+}
+
+// --- Helper Components ---
+
+const StatsCard = ({ title, value, change, icon: Icon, color, bg }) => (
+  <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+    <div className="flex justify-between items-start mb-4">
+      <div className={`p-2 rounded-xl ${bg} ${color}`}>
+        <Icon size={20} />
+      </div>
+      <span className={`text-xs font-bold px-2 py-1 rounded-full ${change.startsWith('+') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+        {change}
+      </span>
+    </div>
+    <p className="text-slate-400 text-sm font-bold mb-1">{title}</p>
+    <p className="text-2xl font-black text-slate-800 tracking-tight">{value}</p>
+  </div>
+);
+
+const SocialCard = ({ icon: Icon, platform, followers, growth, color }) => (
+  <div className={`p-6 rounded-2xl border border-slate-100 shadow-sm ${color}`}>
+     <div className="flex justify-between items-center mb-4">
+        <Icon size={24} />
+        <span className="text-xs font-bold px-2 py-1 bg-white/20 rounded-full">{growth}</span>
+     </div>
+     <p className="text-xs font-bold uppercase tracking-widest opacity-80">{platform}</p>
+     <p className="text-3xl font-black">{followers}</p>
+  </div>
+);
+
+const GanttRow = ({ title, start, end, color }) => (
+  <div className="grid grid-cols-8 gap-4 items-center">
+    <div className="text-xs font-bold text-slate-600 truncate">{title}</div>
+    <div className="col-span-7 h-4 bg-slate-100 rounded-full relative">
+       <div 
+         className={`absolute h-full rounded-full ${color} opacity-80`}
+         style={{ 
+           right: `${(start / 7) * 100}%`, 
+           left: `${100 - ((end + 1) / 7) * 100}%` 
+         }}
+       />
+    </div>
+  </div>
+);
+
+export default App;
